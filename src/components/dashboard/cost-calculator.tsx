@@ -5,17 +5,22 @@ import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
 import {
   Calculator,
   DollarSign,
   TrendingDown,
   Clock,
   CheckCircle2,
+  User,
+  Timer,
 } from "lucide-react";
 import { costBreakdown } from "@/lib/mock-data";
 
 export function CostCalculator() {
   const [leadsPerMonth, setLeadsPerMonth] = useState([200]);
+  const [hourlyRate, setHourlyRate] = useState(25);
+  const [minsPerLead, setMinsPerLead] = useState(15);
 
   const totalMonthlyCost = costBreakdown.reduce(
     (sum, item) => sum + item.monthlyCost,
@@ -29,11 +34,10 @@ export function CostCalculator() {
   const totalEstimated = totalMonthlyCost + variableCost;
 
   // Manual prospecting cost comparison
-  const manualHoursPerLead = 0.25; // 15 min per lead manually
-  const hourlyRate = 25; // VA/SDR hourly rate
+  const manualHoursPerLead = minsPerLead / 60;
   const manualCost = leadsPerMonth[0] * manualHoursPerLead * hourlyRate;
   const savings = manualCost - totalEstimated;
-  const savingsPercent = ((savings / manualCost) * 100).toFixed(0);
+  const savingsPercent = manualCost > 0 ? ((savings / manualCost) * 100).toFixed(0) : "0";
 
   return (
     <div className="space-y-4">
@@ -87,6 +91,57 @@ export function CostCalculator() {
                 <span className="text-xs text-white/30">50</span>
                 <span className="text-xs text-white/30">500</span>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Manual Prospecting Inputs */}
+          <Card className="border-white/[0.08] bg-white/[0.03] backdrop-blur-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold text-white/80">
+                Your Manual Prospecting Costs
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-1.5 text-xs text-white/50">
+                    <User className="w-3 h-3" />
+                    VA / SDR Hourly Rate
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-white/30">$</span>
+                    <Input
+                      type="number"
+                      value={hourlyRate}
+                      onChange={(e) => setHourlyRate(Math.max(1, Number(e.target.value) || 0))}
+                      min={1}
+                      max={200}
+                      className="pl-7 h-9 text-sm bg-white/[0.04] border-white/[0.08] text-white/80 placeholder:text-white/25"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/30">/hr</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-1.5 text-xs text-white/50">
+                    <Timer className="w-3 h-3" />
+                    Minutes per Lead (manual)
+                  </label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={minsPerLead}
+                      onChange={(e) => setMinsPerLead(Math.max(1, Number(e.target.value) || 0))}
+                      min={1}
+                      max={120}
+                      className="h-9 text-sm bg-white/[0.04] border-white/[0.08] text-white/80 placeholder:text-white/25"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/30">min</span>
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] text-white/25 mt-2">
+                Adjust these to match your actual costs — the savings comparison updates in real time.
+              </p>
             </CardContent>
           </Card>
 
@@ -195,8 +250,7 @@ export function CostCalculator() {
               </div>
               <div className="text-xs text-white/40 mt-1">per month</div>
               <div className="text-xs text-white/30 mt-2">
-                {(leadsPerMonth[0] * manualHoursPerLead).toFixed(0)} hours @ $
-                {hourlyRate}/hr
+                {(leadsPerMonth[0] * manualHoursPerLead).toFixed(0)} hrs @ ${hourlyRate}/hr ({minsPerLead} min/lead)
               </div>
             </CardContent>
           </Card>
