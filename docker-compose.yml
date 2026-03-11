@@ -1,0 +1,13 @@
+services:
+  leadflow-demo:
+    build: .
+    container_name: leadflow-demo
+    restart: unless-stopped
+    ports:
+      - "3022:3000"
+    networks:
+      - hostinger-kvm2-setup_app_network
+
+networks:
+  hostinger-kvm2-setup_app_network:
+    external: true
